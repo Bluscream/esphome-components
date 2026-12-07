@@ -28,7 +28,9 @@ void LovespouseMuseBleHub::dump_config() {
   ESP_LOGCONFIG(TAG, "  Device Prefix: %s", this->device_prefix_.c_str());
   ESP_LOGCONFIG(TAG, "  Device Name: %s", this->device_name_.c_str());
   ESP_LOGCONFIG(TAG, "  Device Barcode: %u", this->device_barcode_);
-  ESP_LOGCONFIG(TAG, "  Parsed Prefix Bytes: %s", format_hex_pretty(this->prefix_bytes_).c_str());
+  char prefix_hex[64];  // 21 bytes at most; longer prefixes are truncated
+  ESP_LOGCONFIG(TAG, "  Parsed Prefix Bytes: %s",
+                format_hex_pretty_to(prefix_hex, this->prefix_bytes_.data(), this->prefix_bytes_.size()));
 }
 
 void LovespouseMuseBleHub::send_command(uint8_t raw_cmd) {
@@ -45,7 +47,9 @@ void LovespouseMuseBleHub::send_command(uint8_t raw_cmd) {
 
 #ifdef USE_ESP32
   if (esp32_ble_server::global_ble_server != nullptr) {
-    ESP_LOGD(TAG, "Broadcasting command %02X using prefix %s: %s", raw_cmd, this->device_prefix_.c_str(), format_hex_pretty(packet).c_str());
+    char packet_hex[96];  // BLE advertisement data is at most 31 bytes
+    ESP_LOGD(TAG, "Broadcasting command %02X using prefix %s: %s", raw_cmd, this->device_prefix_.c_str(),
+             format_hex_pretty_to(packet_hex, packet.data(), packet.size()));
     esp32_ble_server::global_ble_server->set_manufacturer_data(packet);
 
     uint16_t interval_units = 160; // 100ms (100 / 0.625 = 160)
