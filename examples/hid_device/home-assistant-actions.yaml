@@ -1,0 +1,69 @@
+# Home Assistant actions for a hid_device with the id "pc" that has all functions. Include it as a
+# package and delete the blocks of functions you did not select:
+#
+#   packages:
+#     actions: !include home-assistant-actions.yaml
+#
+# In Home Assistant they appear as esphome.<device>_type_text and so on.
+api:
+  actions:
+    - action: type_text
+      variables:
+        message: string
+        layout: string  # us, de or empty for the configured layout
+      then:
+        - hid_device.type:
+            id: pc
+            text: !lambda return message;
+            layout: !lambda return layout;
+    - action: press_key
+      variables:
+        key: string  # for example f11, enter, ctrl+alt+delete
+      then:
+        - hid_device.press:
+            id: pc
+            key: !lambda return key;
+    - action: move_mouse
+      variables:
+        x: int
+        y: int
+        wheel: int
+      then:
+        - hid_device.move:
+            id: pc
+            x: !lambda return x;
+            y: !lambda return y;
+            wheel: !lambda return wheel;
+    - action: click_mouse
+      variables:
+        mouse_button: string
+      then:
+        - hid_device.click:
+            id: pc
+            button: !lambda return mouse_button;
+    - action: press_media_key
+      variables:
+        key: string  # for example play_pause, volume_up
+      then:
+        - hid_device.media:
+            id: pc
+            key: !lambda return key;
+    - action: press_gamepad
+      variables:
+        pad_button: string
+      then:
+        - hid_device.gamepad_press:
+            id: pc
+            button: !lambda return pad_button;
+    - action: set_gamepad_axis
+      variables:
+        axis: string
+        value: float
+      then:
+        - hid_device.gamepad_axis:
+            id: pc
+            axis: !lambda return axis;
+            value: !lambda return value;
+    - action: release_all
+      then:
+        - hid_device.release_all: pc

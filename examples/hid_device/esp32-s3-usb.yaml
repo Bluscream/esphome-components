@@ -1,0 +1,45 @@
+# ESP32-S3 with a USB socket: everything at once, with an Xbox gamepad.
+# Plug the socket marked USB into the computer.
+esphome:
+  name: pc-usb
+  friendly_name: PC USB
+
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: UART0
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Bluscream/esphome-components
+    components: [hid_device]
+
+packages:
+  actions: !include home-assistant-actions.yaml
+
+hid_device:
+  id: pc
+  transport:
+    type: usb
+  keyboard:
+  mouse:
+  media_keys:
+  gamepad:
+    type: xbox
+
+binary_sensor:
+  - platform: hid_device
+    name: Computer

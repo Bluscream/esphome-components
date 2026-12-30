@@ -1,0 +1,17 @@
+esphome:
+  name: ble-c3-xbox
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32c3
+  framework:
+    type: esp-idf
+logger:
+esp32_ble:
+hid_device:
+  id: pc
+  transport:
+    type: ble
+    passkey: 123456
+  gamepad:
+    type: xbox

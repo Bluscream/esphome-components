@@ -1,0 +1,19 @@
+esphome:
+  name: ble-esp32-all
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+logger:
+esp32_ble:
+hid_device:
+  id: pc
+  transport:
+    type: ble
+  keyboard:
+  mouse:
+  media_keys:
+  gamepad:

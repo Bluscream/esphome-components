@@ -1,0 +1,7 @@
+esphome:
+  name: base-esp8266
+packages:
+  common: !include common.yaml
+esp8266:
+  board: d1_mini
+logger:

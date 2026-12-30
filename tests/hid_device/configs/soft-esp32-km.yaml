@@ -1,0 +1,16 @@
+esphome:
+  name: soft-esp32-km
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+logger:
+hid_device:
+  id: pc
+  transport:
+    type: soft_usb
+  keyboard:
+  mouse:

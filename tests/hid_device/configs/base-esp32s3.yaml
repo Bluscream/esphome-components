@@ -1,0 +1,10 @@
+esphome:
+  name: base-esp32s3
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+logger:
+  hardware_uart: UART0

@@ -1,0 +1,14 @@
+# Shared by the test configurations. The credentials are placeholders.
+wifi:
+  ssid: test
+  password: testtesttest
+api:
+  encryption:
+    key: "dGVzdHMgb25seSwgbm90IGEgcmVhbCBrZXkhISEhISE="
+ota:
+  - platform: esphome
+    password: test
+external_components:
+  - source:
+      type: local
+      path: ../../../components

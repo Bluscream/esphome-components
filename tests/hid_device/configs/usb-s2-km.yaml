@@ -1,0 +1,16 @@
+esphome:
+  name: usb-s2-km
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32s2
+  framework:
+    type: esp-idf
+logger:
+  hardware_uart: UART0
+hid_device:
+  id: pc
+  transport:
+    type: usb
+  keyboard:
+  mouse:

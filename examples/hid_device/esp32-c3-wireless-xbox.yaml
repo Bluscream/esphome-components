@@ -1,0 +1,49 @@
+# Wireless Xbox gamepad on an ESP32-C3. It pairs with the first computer that asks; for another one,
+# press "Allow pairing" first.
+esphome:
+  name: wireless-pad
+  friendly_name: Wireless pad
+
+esp32:
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Bluscream/esphome-components
+    components: [hid_device]
+
+esp32_ble:
+
+hid_device:
+  id: pc
+  transport:
+    type: ble
+    transport_id: pad_radio
+  gamepad:
+    type: xbox
+
+button:
+  - platform: template
+    name: A
+    on_press:
+      - hid_device.gamepad_press: a
+  - platform: template
+    name: Allow pairing
+    entity_category: config
+    on_press:
+      - hid_device.allow_pairing:
+          id: pad_radio

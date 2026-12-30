@@ -1,0 +1,96 @@
+# Two devices on one board, with every action, condition and trigger.
+esphome:
+  name: usb-ble-s3-everything
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+logger:
+  hardware_uart: UART0
+esp32_ble:
+hid_device:
+  - id: wired
+    transport:
+      type: usb
+      name: Test device
+    keyboard:
+      layout: de
+    mouse:
+    media_keys:
+    gamepad:
+    on_connect:
+      - logger.log: connected
+    on_disconnect:
+      - logger.log: disconnected
+  - id: wireless
+    transport:
+      type: ble
+      transport_id: radio
+    keyboard:
+    mouse:
+    media_keys:
+    gamepad:
+binary_sensor:
+  - platform: hid_device
+    hid_device_id: wired
+    name: Wired computer
+button:
+  - platform: template
+    name: Everything
+    on_press:
+      - if:
+          condition:
+            hid_device.is_connected: wired
+          then:
+            - hid_device.type:
+                id: wired
+                text: "Hello"
+            - hid_device.type:
+                id: wired
+                text: !lambda return "y";
+                layout: us
+      - hid_device.press:
+          id: wired
+          key: ctrl+alt+delete
+      - hid_device.key_down:
+          id: wired
+          key: shift
+      - hid_device.key_up:
+          id: wired
+          key: shift
+      - hid_device.move:
+          id: wired
+          x: 10
+          y: !lambda return -10;
+      - hid_device.click:
+          id: wired
+      - hid_device.mouse_down:
+          id: wired
+          button: right
+      - hid_device.mouse_up:
+          id: wired
+          button: right
+      - hid_device.media:
+          id: wireless
+          key: play_pause
+      - hid_device.gamepad_press:
+          id: wireless
+          button: a
+      - hid_device.gamepad_down:
+          id: wireless
+          button: lb
+      - hid_device.gamepad_up:
+          id: wireless
+          button: lb
+      - hid_device.gamepad_axis:
+          id: wireless
+          axis: left_x
+          value: -50
+      - hid_device.release_all: wired
+      - hid_device.reconnect: wired
+      - hid_device.allow_pairing:
+          id: radio
+          duration: 2min
+      - hid_device.unpair_all: radio

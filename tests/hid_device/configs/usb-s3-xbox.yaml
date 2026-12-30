@@ -1,0 +1,16 @@
+esphome:
+  name: usb-s3-xbox
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32s3
+  framework:
+    type: esp-idf
+logger:
+  hardware_uart: UART0
+hid_device:
+  id: pc
+  transport:
+    type: usb
+  gamepad:
+    type: xbox

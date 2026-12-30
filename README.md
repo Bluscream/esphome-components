@@ -12,6 +12,8 @@ A collection of custom ESPHome components by [Bluscream](https://github.com/Blus
    * Integration for Love Spouse / MuSE BLE device control, offering fan (vibration) and light outputs.
 4. **`status_led_static`**
    * A modified version of the standard status LED that stays statically ON during errors or warnings (e.g. Wi-Fi disconnection, API loss) rather than flashing.
+5. **`hid_device`**
+   * Turns an ESP8266 or ESP32 into a USB or Bluetooth keyboard, mouse, media keys and gamepad (DirectInput, Xbox or PlayStation style) that Home Assistant can control. Early version: tried as a keyboard and mouse on Windows 11 with a classic ESP32; BIOS, Bluetooth and the other chips are built in but not yet tested on hardware. See [its documentation](components/hid_device/README.md) and [examples](examples/hid_device/).
 
 ## How to Use
 
@@ -27,6 +29,7 @@ external_components:
       - rgb_status_led_simple
       - lovespouse_muse_ble
       - status_led_static
+      - hid_device
 ```
 
 ---
@@ -131,4 +134,31 @@ light:
     id: status_led_light
     pin: GPIO2
     internal: true
+```
+
+---
+
+### Example Usage for `hid_device`
+
+A keyboard on an ESP32-S3 that Home Assistant can type with. All options are in [its documentation](components/hid_device/README.md):
+
+```yaml
+hid_device:
+  id: pc
+  transport:
+    type: usb
+  keyboard:
+    layout: us
+
+api:
+  encryption:
+    key: !secret api_key
+  actions:
+    - action: type_text
+      variables:
+        message: string
+      then:
+        - hid_device.type:
+            id: pc
+            text: !lambda return message;
 ```

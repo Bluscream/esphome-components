@@ -1,0 +1,13 @@
+esphome:
+  name: soft-esp8266-km
+packages:
+  common: !include common.yaml
+esp8266:
+  board: d1_mini
+logger:
+hid_device:
+  id: pc
+  transport:
+    type: soft_usb
+  keyboard:
+  mouse:

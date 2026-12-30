@@ -1,0 +1,42 @@
+# D1 mini with a USB cable soldered on: D- to D2, D+ to D1, GND to GND, 1.5 kOhm between D5 and D2.
+# The red wire stays unconnected; the board has its own power supply.
+esphome:
+  name: pc-keyboard
+  friendly_name: PC keyboard
+
+esp8266:
+  board: d1_mini
+
+logger:
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/Bluscream/esphome-components
+    components: [hid_device]
+
+hid_device:
+  id: pc
+  transport:
+    type: soft_usb
+  keyboard:
+  mouse:
+
+button:
+  - platform: template
+    name: Boot menu
+    on_press:
+      - hid_device.press: f11
+  - platform: template
+    name: Release all keys
+    on_press:
+      - hid_device.release_all: pc

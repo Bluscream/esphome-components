@@ -1,0 +1,45 @@
+esphome:
+  name: soft-esp32-all
+packages:
+  common: !include common.yaml
+esp32:
+  variant: esp32
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+logger:
+hid_device:
+  id: pc
+  transport:
+    type: soft_usb
+  keyboard:
+  mouse:
+    bios: false
+  media_keys:
+  gamepad:
+switch:
+  - platform: hid_device
+    keyboard:
+      name: "Virtual Keyboard"
+    mouse:
+      name: "Virtual Mouse"
+    media_keys:
+      name: "Virtual Media Keys"
+    gamepad:
+      name: "Virtual Gamepad"
+text:
+  - platform: hid_device
+    vendor_id:
+      name: "USB Vendor ID"
+    product_id:
+      name: "USB Product ID"
+    manufacturer:
+      name: "USB Manufacturer"
+    product_name:
+      name: "USB Product name"
+    serial_number:
+      name: "USB Serial number"
+button:
+  - platform: hid_device
+    reset_identity:
+      name: "USB identity from the configuration"
