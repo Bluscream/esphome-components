@@ -31,6 +31,9 @@ class HidDevice : public Component {
     this->connection_callback_.add(std::forward<F>(callback));
   }
 
+  // Nothing is waiting to be sent.
+  bool is_idle() { return this->engine_.empty() && this->neutral_pending_ == 0; }
+
   // Forgets everything still queued and lets go of all keys, buttons and sticks.
   void release_all();
   // Looks like unplugging and plugging in again.

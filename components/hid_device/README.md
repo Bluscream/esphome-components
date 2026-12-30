@@ -123,6 +123,11 @@ switch:
       name: "Virtual Media Keys"
     gamepad:
       name: "Virtual Gamepad"
+    enter_bios:                         # optional: while on, press the keys that open a BIOS in turn
+      name: "Enter BIOS"                # takes all options of a switch
+      keys: [delete, f2, f1, f10]       # optional: any keys or combinations
+      press_every: 200ms                # optional: pause between two keys
+      timeout: 5min                     # optional: switches itself off after this time, at most 1h
 
 text:
   - platform: hid_device                # optional: change the USB identity while running (USB only)
@@ -139,9 +144,14 @@ text:
       name: "USB Serial number"
 
 button:
-  - platform: hid_device                # optional: needs the text fields above
+  - platform: hid_device
     hid_device_id: pc                   # optional with one hid_device
-    reset_identity:                     # required here: all identity fields back to the configured values
+    key_combos:                         # optional: buttons for keys; left empty it adds the common ones
+      - ctrl+alt+delete                 # short form, named "Press Ctrl+Alt+Delete"
+      - key: ctrl+shift+esc             # long form, takes all options of a button
+        name: "Task Manager"            # optional
+    reset_identity:                     # optional: a button for the text fields above, back to the
+                                        # configured values
       name: "Reset USB identity"
   # Every action of this component; on a button here, but usable in any automation.
   - platform: template
@@ -281,6 +291,33 @@ default is on (`restore_mode` changes that).
 A computer reads the description of a USB device only when it is plugged in, so every change unplugs the
 whole ESP for half a second, including the functions that stay. Not available with `ble`: computers
 remember what a paired device consists of.
+
+### Buttons for keys
+
+```yaml
+button:
+  - platform: hid_device
+    key_combos:
+```
+
+Without a list this adds a button for each of `ctrl+alt+delete`, `ctrl+shift+esc`, `alt+tab`, `alt+f4`,
+`shift+enter`, `shift+f10`, `ctrl+c`, `ctrl+v`, `win+d`, `win+l` and `win+r`. With a list, only its entries are
+added: any combination or single key that `hid_device.press` accepts. Letters mean the key at that place
+of a US keyboard, so on a German one `ctrl+z` has to be written `ctrl+y`.
+
+### Entering the BIOS
+
+```yaml
+switch:
+  - platform: hid_device
+    enter_bios:
+      name: "Enter BIOS"
+```
+
+While on, it presses Delete, F2, F1 and F10 in turn, and goes on while the computer restarts. Switch it on,
+restart the computer, and switch it off when the BIOS is there. If you know the right key of your computer,
+give only that one under `keys`: the others may do something once the BIOS is open. It presses its keys in a
+running system as well, and switches itself off after `timeout`.
 
 ### Identity
 

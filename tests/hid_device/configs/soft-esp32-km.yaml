@@ -14,3 +14,10 @@ hid_device:
     type: soft_usb
   keyboard:
   mouse:
+button:
+  - platform: hid_device
+    key_combos:
+switch:
+  - platform: hid_device
+    enter_bios:
+      name: "Enter BIOS"

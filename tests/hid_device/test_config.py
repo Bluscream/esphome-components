@@ -156,6 +156,36 @@ BAD = {
         + "button:\n  - platform: hid_device\n    reset_identity:\n      name: Reset\n",
         "needs identity fields",
     ),
+    "unknown_key_in_combo": (
+        S3
+        + device("usb", "keyboard:")
+        + "button:\n  - platform: hid_device\n    key_combos: [ctrl+bogus]\n",
+        "'bogus' is not the name of a key",
+    ),
+    "two_keys_in_combo": (
+        S3
+        + device("usb", "keyboard:")
+        + "button:\n  - platform: hid_device\n    key_combos: [ctrl+a+b]\n",
+        "more than one key",
+    ),
+    "unknown_bios_key": (
+        S3
+        + device("usb", "keyboard:")
+        + "switch:\n  - platform: hid_device\n    enter_bios: {name: BIOS, keys: [f13]}\n",
+        "'f13' is not the name of a key",
+    ),
+    "bios_without_keyboard": (
+        S3
+        + device("usb", "mouse:")
+        + "switch:\n  - platform: hid_device\n    enter_bios: {name: BIOS}\n",
+        "'enter_bios' needs 'keyboard:'",
+    ),
+    "combo_without_keyboard": (
+        S3
+        + device("usb", "mouse:")
+        + "button:\n  - platform: hid_device\n    key_combos:\n",
+        "need 'keyboard:'",
+    ),
     "two_devices_on_one_port": (
         S3 + "hid_device:\n" + 2 * "  - transport: {type: usb}\n    keyboard:\n",
         "Only one hid_device",

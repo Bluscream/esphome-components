@@ -13,3 +13,10 @@ hid_device:
   transport:
     type: usb
   keyboard:
+button:
+  - platform: hid_device
+    key_combos:
+switch:
+  - platform: hid_device
+    enter_bios:
+      name: "Enter BIOS"
