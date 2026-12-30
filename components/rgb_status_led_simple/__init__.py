@@ -5,7 +5,7 @@ A minimal component that works exactly like ESPHome's internal status_led
 but with RGB light support and manual color control when no status is active.
 
 Author: Bluscream
-License: MIT
+License: Unlicense
 """
 
 import esphome.codegen as cg

@@ -8,7 +8,7 @@ Events are configured declaratively in YAML and automatically trigger based on
 system state changes, WiFi/API connections, and OTA operations.
 
 Author: Bluscream
-License: MIT
+License: Unlicense
 """
 
 import esphome.codegen as cg

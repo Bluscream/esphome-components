@@ -162,3 +162,12 @@ api:
             id: pc
             text: !lambda return message;
 ```
+
+---
+
+## License
+
+Released into the public domain under the [Unlicense](UNLICENSE), except for code that comes from others:
+
+* **`status_led_static`** is a modified copy of ESPHome's `status_led` and stays under the [ESPHome License](https://github.com/esphome/esphome/blob/dev/LICENSE): GPLv3 for the C++ code, MIT for the Python code.
+* **`hid_device`** follows three MIT-licensed projects in parts; their notices are in [THIRD_PARTY_LICENSES.md](components/hid_device/THIRD_PARTY_LICENSES.md).
