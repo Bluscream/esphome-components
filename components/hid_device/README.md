@@ -150,6 +150,10 @@ button:
       - ctrl+alt+delete                 # short form, named "Press Ctrl+Alt+Delete"
       - key: ctrl+shift+esc             # long form, takes all options of a button
         name: "Task Manager"            # optional
+    media_keys:                         # optional: buttons for media keys; left empty the common ones
+      - mute                            # short form, named "Media mute"
+      - key: play_pause                 # long form, takes all options of a button
+        name: "Play"                    # optional
     reset_identity:                     # optional: a button for the text fields above, back to the
                                         # configured values
       name: "Reset USB identity"
@@ -304,6 +308,9 @@ Without a list this adds a button for each of `ctrl+alt+delete`, `ctrl+shift+esc
 `shift+enter`, `shift+f10`, `ctrl+c`, `ctrl+v`, `win+d`, `win+l` and `win+r`. With a list, only its entries are
 added: any combination or single key that `hid_device.press` accepts. Letters mean the key at that place
 of a US keyboard, so on a German one `ctrl+z` has to be written `ctrl+y`.
+
+`media_keys:` does the same for media keys. Without a list it adds `play_pause`, `previous`, `next`, `stop`, `mute`,
+`volume_down` and `volume_up`.
 
 ### Entering the BIOS
 

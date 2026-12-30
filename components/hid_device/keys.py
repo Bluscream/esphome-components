@@ -10,6 +10,11 @@ KEYS = frozenset(
     "kp_minus kp_plus kp_enter menu".split()
 )
 
+MEDIA_KEYS = frozenset(
+    "play_pause play pause stop next previous volume_up volume_down mute brightness_up brightness_down "
+    "calculator browser_home mail sleep power".split()
+)
+
 
 def _is_key(name: str) -> bool:
     if name in KEYS or (len(name) == 1 and name.isascii() and name.isalnum()):

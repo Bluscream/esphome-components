@@ -1,4 +1,4 @@
-"""Buttons for key combinations, and one that returns the USB identity to the configured values."""
+"""Buttons for key combinations and media keys, and one that returns the USB identity to the configured values."""
 
 import esphome.codegen as cg
 from esphome.components import button
@@ -10,12 +10,13 @@ from esphome.types import ConfigType
 from . import (
     CONF_HID_DEVICE_ID,
     CONF_KEYBOARD,
+    CONF_MEDIA_KEYS,
     HidDevice,
     get_usb_transport,
     hid_device_ns,
     validate_usb_hub,
 )
-from .keys import key_combo
+from .keys import MEDIA_KEYS, key_combo
 
 DEPENDENCIES = ["hid_device"]
 
@@ -23,6 +24,7 @@ CONF_KEY_COMBOS = "key_combos"
 CONF_RESET_IDENTITY = "reset_identity"
 
 KeyComboButton = hid_device_ns.class_("KeyComboButton", button.Button)
+MediaKeyButton = hid_device_ns.class_("MediaKeyButton", button.Button)
 ResetIdentityButton = hid_device_ns.class_("ResetIdentityButton", button.Button)
 
 # What an empty `key_combos:` adds.
@@ -75,26 +77,71 @@ def _combos(value: object) -> list[ConfigType]:
     return cv.ensure_list(_combo)(list(COMMON_COMBOS) if value is None else value)
 
 
+# What an empty `media_keys:` adds, with icons.
+_COMMON_MEDIA_KEYS = {
+    "play_pause": "mdi:play-pause",
+    "previous": "mdi:skip-previous",
+    "next": "mdi:skip-next",
+    "stop": "mdi:stop",
+    "mute": "mdi:volume-mute",
+    "volume_down": "mdi:volume-minus",
+    "volume_up": "mdi:volume-plus",
+}
+_MEDIA_ICONS = {
+    **_COMMON_MEDIA_KEYS,
+    "play": "mdi:play",
+    "pause": "mdi:pause",
+    "brightness_up": "mdi:brightness-7",
+    "brightness_down": "mdi:brightness-5",
+    "calculator": "mdi:calculator",
+    "browser_home": "mdi:home",
+    "mail": "mdi:email",
+    "sleep": "mdi:power-sleep",
+    "power": "mdi:power",
+}
+
+_MEDIA_SCHEMA = button.button_schema(MediaKeyButton).extend(
+    {cv.Required(CONF_KEY): cv.one_of(*sorted(MEDIA_KEYS), lower=True)}
+)
+
+
+def _media_key(value: object) -> ConfigType:
+    if not isinstance(value, dict):
+        value = {CONF_KEY: value}
+    key = str(value.get(CONF_KEY)).lower()
+    if key in _MEDIA_ICONS:
+        value = {CONF_ICON: _MEDIA_ICONS[key], **value}
+        if CONF_NAME not in value and CONF_ID not in value:
+            value[CONF_NAME] = "Media " + key.replace("_", " ")
+    return _MEDIA_SCHEMA(value)
+
+
+def _media_keys(value: object) -> list[ConfigType]:
+    return cv.ensure_list(_media_key)(list(_COMMON_MEDIA_KEYS) if value is None else value)
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
             cv.GenerateID(CONF_HID_DEVICE_ID): cv.use_id(HidDevice),
             cv.Optional(CONF_KEY_COMBOS): _combos,
+            cv.Optional(CONF_MEDIA_KEYS): _media_keys,
             cv.Optional(CONF_RESET_IDENTITY): button.button_schema(
                 ResetIdentityButton, icon="mdi:restore", entity_category=ENTITY_CATEGORY_CONFIG
             ),
         }
     ),
-    cv.has_at_least_one_key(CONF_KEY_COMBOS, CONF_RESET_IDENTITY),
+    cv.has_at_least_one_key(CONF_KEY_COMBOS, CONF_MEDIA_KEYS, CONF_RESET_IDENTITY),
 )
 
 
 def _final_validate(config: ConfigType) -> None:
     full = fv.full_config.get()
-    if CONF_KEY_COMBOS in config:
-        hub = next(hub for hub in full["hid_device"] if hub[CONF_ID] == config[CONF_HID_DEVICE_ID])
-        if CONF_KEYBOARD not in hub:
-            raise cv.Invalid("Buttons for keys need 'keyboard:' in the hid_device")
+    hub = next(hub for hub in full["hid_device"] if hub[CONF_ID] == config[CONF_HID_DEVICE_ID])
+    if CONF_KEY_COMBOS in config and CONF_KEYBOARD not in hub:
+        raise cv.Invalid("Buttons for keys need 'keyboard:' in the hid_device")
+    if CONF_MEDIA_KEYS in config and CONF_MEDIA_KEYS not in hub:
+        raise cv.Invalid("Buttons for media keys need 'media_keys:' in the hid_device")
     if CONF_RESET_IDENTITY in config:
         validate_usb_hub(config)
         if not any(item.get("platform") == "hid_device" for item in full.get("text") or []):
@@ -110,6 +157,10 @@ async def to_code(config: ConfigType) -> None:
         var = await button.new_button(conf)
         cg.add(var.set_parent(hub))
         cg.add(var.set_combo(conf[CONF_KEY]))
+    for conf in config.get(CONF_MEDIA_KEYS, []):
+        var = await button.new_button(conf)
+        cg.add(var.set_parent(hub))
+        cg.add(var.set_key(conf[CONF_KEY]))
     if conf := config.get(CONF_RESET_IDENTITY):
         var = await button.new_button(conf)
         cg.add(var.set_parent(await get_usb_transport(config)))

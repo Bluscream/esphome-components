@@ -29,3 +29,9 @@ def words_in_check(name: str) -> set[str]:
 def test_same_keys() -> None:
     assert words_in_check("KEYS") == names_in_firmware("KEYS")
     assert words_in_check("MODIFIERS") == names_in_firmware("MODIFIERS")
+
+
+def test_same_media_keys() -> None:
+    source = (COMPONENT / "input_engine.cpp").read_text(encoding="utf-8")
+    body = source.split("parse_media_key(std::string_view name) {")[1].split("};")[0]
+    assert words_in_check("MEDIA_KEYS") == set(re.findall(r'\{"(\w+)",', body))

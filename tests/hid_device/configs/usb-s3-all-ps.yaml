@@ -17,3 +17,6 @@ hid_device:
   media_keys:
   gamepad:
     type: playstation
+button:
+  - platform: hid_device
+    media_keys:

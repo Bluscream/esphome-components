@@ -17,3 +17,6 @@ hid_device:
   mouse:
   media_keys:
   gamepad:
+button:
+  - platform: hid_device
+    media_keys:

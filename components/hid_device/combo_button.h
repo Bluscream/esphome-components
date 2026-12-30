@@ -1,12 +1,13 @@
 #pragma once
 #include "esphome/core/defines.h"
-#if defined(USE_BUTTON) && defined(USE_HID_DEVICE_KEYBOARD)
+#ifdef USE_BUTTON
 
 #include "esphome/components/button/button.h"
 #include "hid_device.h"
 
 namespace esphome::hid_device {
 
+#ifdef USE_HID_DEVICE_KEYBOARD
 // Presses and releases one key or combination.
 class KeyComboButton : public button::Button, public Parented<HidDevice> {
  public:
@@ -17,7 +18,21 @@ class KeyComboButton : public button::Button, public Parented<HidDevice> {
 
   const char *combo_{""};
 };
+#endif
+
+#ifdef USE_HID_DEVICE_MEDIA
+// Presses and releases one media key.
+class MediaKeyButton : public button::Button, public Parented<HidDevice> {
+ public:
+  void set_key(const char *key) { this->key_ = key; }
+
+ protected:
+  void press_action() override { this->parent_->press_media(this->key_); }
+
+  const char *key_{""};
+};
+#endif
 
 }  // namespace esphome::hid_device
 
-#endif  // USE_BUTTON && USE_HID_DEVICE_KEYBOARD
+#endif  // USE_BUTTON

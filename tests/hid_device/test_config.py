@@ -180,6 +180,12 @@ BAD = {
         + "switch:\n  - platform: hid_device\n    enter_bios: {name: BIOS}\n",
         "'enter_bios' needs 'keyboard:'",
     ),
+    "media_buttons_without_media_keys": (
+        S3
+        + device("usb", "keyboard:")
+        + "button:\n  - platform: hid_device\n    media_keys:\n",
+        "need 'media_keys:'",
+    ),
     "combo_without_keyboard": (
         S3
         + device("usb", "mouse:")
