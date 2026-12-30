@@ -4,10 +4,10 @@ An ESPHome external component. The ESP is plugged into (or paired with) a comput
 keyboard, mouse, media keys and gamepad; Home Assistant or automations on the device decide what it
 does. You choose one connection and the functions you need, and only those are compiled in.
 
-> **Status: early.** On a classic ESP32 (`soft_usb`), Windows 11 recognises the keyboard and mouse, and a
-> bare test firmware has typed with them. Behind a USB hub the connection still drops for a moment every
-> few minutes. Typing through ESPHome, BIOS and GRUB, and all other chips and
-> transports are not yet tested on real hardware.
+> **Status: early.** Tried on a classic ESP32 (`soft_usb`): typing in Windows 11, and keyboard and mouse in the
+> BIOS of an MSI board, including the way into the BIOS and the boot menu. Behind a USB hub the connection
+> still drops for a moment every few minutes. GRUB and all other chips and transports are not yet tested on
+> real hardware.
 
 ## What works where
 
@@ -92,12 +92,14 @@ hid_device:
     keyboard:                           # optional: be a keyboard
       layout: us                        # optional: us or de, what the computer is set to
     mouse:                              # optional: be a mouse
-      bios: true                        # optional: false shares a USB interface, but the BIOS ignores it
+      bios: true                        # optional: false shares a USB interface, which some BIOSes ignore
     media_keys:                         # optional: volume, play/pause and so on
     gamepad:                            # optional: be a gamepad
       type: xbox                        # optional: generic (default), xbox or playstation
     key_delay: 20ms                     # optional: pause after each press and release, at most 1s
     release_on_network_loss: true       # optional: let go of everything when nobody can control it any more
+    restart_on_network_loss: 2min       # optional, example value: restart the ESP when it was gone from the
+                                        # network for that long, at least 1min; never by default
     allow_unencrypted_api: false        # optional: true accepts an 'api:' without encryption (dangerous)
     on_connect:                         # optional: automation when a computer starts to use the device
       - logger.log: "The computer is there"
@@ -125,9 +127,12 @@ switch:
       name: "Virtual Gamepad"
     enter_bios:                         # optional: while on, press the keys that open a BIOS in turn
       name: "Enter BIOS"                # takes all options of a switch
-      keys: [delete, f2, f1, f10]       # optional: any keys or combinations
+      keys: [delete, f2, f1]            # optional: any keys or combinations
       press_every: 200ms                # optional: pause between two keys
       timeout: 5min                     # optional: switches itself off after this time, at most 1h
+    boot_menu:                          # optional: the same for the menu that chooses a drive to start from
+      name: "Boot menu"
+      keys: [f11]                       # optional, and press_every and timeout as above
 
 text:
   - platform: hid_device                # optional: change the USB identity while running (USB only)
@@ -203,6 +208,7 @@ binary_sensor:
 | `mouse.bios` | `true` | `false` saves an interface on `soft_usb`. |
 | `key_delay` | `20ms` | Pause after each press and release. Raise it if a BIOS loses keys. |
 | `release_on_network_loss` | `true` | Let go of everything when the network or the last API client is gone. |
+| `restart_on_network_loss` | never | Restart the ESP when it had a network and API connection and lost it for this long. Once per loss, and never while `enter_bios` or `boot_menu` is on. |
 | `allow_unencrypted_api` | `false` | See Security. |
 | `on_connect`, `on_disconnect` | | A computer has started or stopped using the device. |
 
@@ -312,19 +318,25 @@ of a US keyboard, so on a German one `ctrl+z` has to be written `ctrl+y`.
 `media_keys:` does the same for media keys. Without a list it adds `play_pause`, `previous`, `next`, `stop`, `mute`,
 `volume_down` and `volume_up`.
 
-### Entering the BIOS
+### Entering the BIOS or the boot menu
 
 ```yaml
 switch:
   - platform: hid_device
     enter_bios:
       name: "Enter BIOS"
+    boot_menu:
+      name: "Boot menu"
 ```
 
-While on, it presses Delete, F2, F1 and F10 in turn, and goes on while the computer restarts. Switch it on,
-restart the computer, and switch it off when the BIOS is there. If you know the right key of your computer,
-give only that one under `keys`: the others may do something once the BIOS is open. It presses its keys in a
-running system as well, and switches itself off after `timeout`.
+While on, `enter_bios` presses Delete, F2 and F1 in turn, and `boot_menu` presses F11, which is right for MSI and
+ASRock (often F12, F8, F9 or Esc elsewhere). They go on while the computer restarts, and need no network once they
+are on. Switch one on, restart the computer, and switch it off when the BIOS or the menu is there. If you know the
+right key for the BIOS of your computer, give only that one under `keys`: the others may do something once it is
+open. HP computers need `f10`, which means "save and exit" in many others.
+
+The keys are pressed in a running system as well. The switches go off by themselves after `timeout`, and when the
+other one is switched on.
 
 ### Identity
 

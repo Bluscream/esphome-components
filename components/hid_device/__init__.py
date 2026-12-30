@@ -74,6 +74,7 @@ CONF_PASSKEY = "passkey"
 CONF_PRODUCT_ID = "product_id"
 CONF_PULLUP_PIN = "pullup_pin"
 CONF_RELEASE_ON_NETWORK_LOSS = "release_on_network_loss"
+CONF_RESTART_ON_NETWORK_LOSS = "restart_on_network_loss"
 CONF_SERIAL_NUMBER = "serial_number"
 CONF_TRACE = "trace"
 CONF_TRANSPORT = "transport"
@@ -289,7 +290,7 @@ def _soft_usb_space_error(functions: frozenset[Function]) -> cv.Invalid:
         "BIOS take one each. Either remove "
         f"{' and '.join(sorted(functions & {Function.MEDIA, Function.GAMEPAD}))}, or set "
         "'bios: false' under 'mouse' so that the mouse shares an interface with them (it then "
-        "works in the operating system but not in the BIOS)."
+        "works in the operating system but not in every BIOS)."
     )
 
 
@@ -342,6 +343,10 @@ CONFIG_SCHEMA = cv.All(
                 cv.Range(max=TimePeriod(milliseconds=1000)),
             ),
             cv.Optional(CONF_RELEASE_ON_NETWORK_LOSS, default=True): cv.boolean,
+            cv.Optional(CONF_RESTART_ON_NETWORK_LOSS): cv.All(
+                cv.positive_time_period_milliseconds,
+                cv.Range(min=TimePeriod(minutes=1), max=TimePeriod(hours=24)),
+            ),
             cv.Optional(CONF_ALLOW_UNENCRYPTED_API, default=False): cv.boolean,
             cv.Optional(CONF_ON_CONNECT): automation.validate_automation({}),
             cv.Optional(CONF_ON_DISCONNECT): automation.validate_automation({}),
@@ -694,6 +699,7 @@ async def to_code(config: ConfigType) -> None:
     cg.add(var.set_transport(transport))
     cg.add(var.set_key_delay(config[CONF_KEY_DELAY]))
     cg.add(var.set_release_on_network_loss(config[CONF_RELEASE_ON_NETWORK_LOSS]))
+    cg.add_optional(var.set_restart_on_network_loss, config.get(CONF_RESTART_ON_NETWORK_LOSS))
     for function in Function:
         if function in _functions(config):
             cg.add_define(f"USE_HID_DEVICE_{function.name}")

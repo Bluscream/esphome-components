@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
@@ -97,10 +98,24 @@ void HidDevice::check_connection_() {
 }
 
 void HidDevice::check_network_() {
-  if (!this->release_on_network_loss_)
+  if (!this->release_on_network_loss_ && this->restart_after_ == 0)
     return;
   const bool present = remote_control_present();
-  if (this->had_network_ && !present && this->engine_.active()) {
+  if (present) {
+    this->lost_ = false;
+  } else if (this->had_network_) {
+    this->lost_ = true;
+    this->lost_at_ = millis();
+  }
+  // Once per loss: without a connection since the start lost_ stays false. So there is no endless row of
+  // restarts while the network is down, and the fallback hotspot stays usable.
+  if (this->lost_ && this->restart_after_ != 0 && this->key_loop_ == nullptr &&
+      millis() - this->lost_at_ >= this->restart_after_) {
+    ESP_LOGW(TAG, "No network or API connection for too long; restarting");
+    App.safe_reboot();
+  }
+  if (this->release_on_network_loss_ && this->had_network_ && !present && this->key_loop_ == nullptr &&
+      this->engine_.active()) {
     ESP_LOGW(TAG, "Network or API connection lost; releasing everything");
     this->release_all();
   }

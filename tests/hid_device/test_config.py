@@ -186,6 +186,16 @@ BAD = {
         + "button:\n  - platform: hid_device\n    media_keys:\n",
         "need 'media_keys:'",
     ),
+    "boot_menu_without_keyboard": (
+        S3
+        + device("usb", "mouse:")
+        + "switch:\n  - platform: hid_device\n    boot_menu: {name: Boot}\n",
+        "'boot_menu' needs 'keyboard:'",
+    ),
+    "restart_too_soon": (
+        S3 + device("usb", "keyboard:", extra="  restart_on_network_loss: 5s"),
+        "restart_on_network_loss",
+    ),
     "combo_without_keyboard": (
         S3
         + device("usb", "mouse:")

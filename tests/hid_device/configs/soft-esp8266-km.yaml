@@ -9,6 +9,7 @@ hid_device:
   id: pc
   transport:
     type: soft_usb
+  restart_on_network_loss: 2min
   keyboard:
   mouse:
 button:
@@ -18,3 +19,5 @@ switch:
   - platform: hid_device
     enter_bios:
       name: "Enter BIOS"
+    boot_menu:
+      name: "Boot menu"

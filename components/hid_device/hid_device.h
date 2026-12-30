@@ -18,6 +18,7 @@ class HidDevice : public Component {
   void add_function(Function function) { this->functions_ |= mask_(function); }
   void set_key_delay(uint32_t delay_ms) { this->key_delay_ = delay_ms; }
   void set_release_on_network_loss(bool release) { this->release_on_network_loss_ = release; }
+  void set_restart_on_network_loss(uint32_t after_ms) { this->restart_after_ = after_ms; }
 
   void setup() override;
   void loop() override;
@@ -33,6 +34,14 @@ class HidDevice : public Component {
 
   // Nothing is waiting to be sent.
   bool is_idle() { return this->engine_.empty() && this->neutral_pending_ == 0; }
+
+  // At most one switch presses keys in a loop; while it does, the ESP does not restart itself.
+  void start_key_loop(const void *owner) { this->key_loop_ = owner; }
+  void stop_key_loop(const void *owner) {
+    if (this->key_loop_ == owner)
+      this->key_loop_ = nullptr;
+  }
+  bool is_key_loop(const void *owner) const { return this->key_loop_ == owner; }
 
   // Forgets everything still queued and lets go of all keys, buttons and sticks.
   void release_all();
@@ -94,6 +103,10 @@ class HidDevice : public Component {
   uint8_t functions_{0};  // the ones plugged in at present
   uint8_t neutral_pending_{0};  // functions whose "nothing pressed" report still has to go out
   bool release_on_network_loss_{true};
+  const void *key_loop_{nullptr};
+  uint32_t restart_after_{0};  // 0: never
+  uint32_t lost_at_{0};
+  bool lost_{false};
   uint32_t session_{0};
   bool was_connected_{false};
   bool had_network_{false};
