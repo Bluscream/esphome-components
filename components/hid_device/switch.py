@@ -22,7 +22,7 @@ from .keys import key_combo
 
 DEPENDENCIES = ["hid_device"]
 
-CONF_BOOT_MENU = "boot_menu"
+CONF_ENTER_BOOT_MENU = "enter_boot_menu"
 CONF_ENTER_BIOS = "enter_bios"
 CONF_KEYS = "keys"
 CONF_PRESS_EVERY = "press_every"
@@ -60,7 +60,7 @@ _KEY_LOOPS = {
     # others it means "save and exit".
     CONF_ENTER_BIOS: _key_loop_schema("mdi:chip", ["delete", "f2", "f1"]),
     # F11: MSI, ASRock. Others differ too much for a common list.
-    CONF_BOOT_MENU: _key_loop_schema("mdi:harddisk", ["f11"]),
+    CONF_ENTER_BOOT_MENU: _key_loop_schema("mdi:harddisk", ["f11"]),
 }
 
 _ICONS = {

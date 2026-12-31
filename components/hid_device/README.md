@@ -130,8 +130,8 @@ switch:
       keys: [delete, f2, f1]            # optional: any keys or combinations
       press_every: 200ms                # optional: pause between two keys
       timeout: 5min                     # optional: switches itself off after this time, at most 1h
-    boot_menu:                          # optional: the same for the menu that chooses a drive to start from
-      name: "Boot menu"
+    enter_boot_menu:                    # optional: the same for the menu that chooses a drive to start from
+      name: "Enter boot menu"
       keys: [f11]                       # optional, and press_every and timeout as above
 
 text:
@@ -208,7 +208,7 @@ binary_sensor:
 | `mouse.bios` | `true` | `false` saves an interface on `soft_usb`. |
 | `key_delay` | `20ms` | Pause after each press and release. Raise it if a BIOS loses keys. |
 | `release_on_network_loss` | `true` | Let go of everything when the network or the last API client is gone. |
-| `restart_on_network_loss` | never | Restart the ESP when it had a network and API connection and lost it for this long. Once per loss, and never while `enter_bios` or `boot_menu` is on. |
+| `restart_on_network_loss` | never | Restart the ESP when it had a network and API connection and lost it for this long. Once per loss, and never while `enter_bios` or `enter_boot_menu` is on. |
 | `allow_unencrypted_api` | `false` | See Security. |
 | `on_connect`, `on_disconnect` | | A computer has started or stopped using the device. |
 
@@ -325,11 +325,11 @@ switch:
   - platform: hid_device
     enter_bios:
       name: "Enter BIOS"
-    boot_menu:
-      name: "Boot menu"
+    enter_boot_menu:
+      name: "Enter boot menu"
 ```
 
-While on, `enter_bios` presses Delete, F2 and F1 in turn, and `boot_menu` presses F11, which is right for MSI and
+While on, `enter_bios` presses Delete, F2 and F1 in turn, and `enter_boot_menu` presses F11, which is right for MSI and
 ASRock (often F12, F8, F9 or Esc elsewhere). They go on while the computer restarts, and need no network once they
 are on. Switch one on, restart the computer, and switch it off when the BIOS or the menu is there. If you know the
 right key for the BIOS of your computer, give only that one under `keys`: the others may do something once it is
