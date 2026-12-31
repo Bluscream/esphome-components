@@ -98,8 +98,9 @@ hid_device:
       type: xbox                        # optional: generic (default), xbox or playstation
     key_delay: 20ms                     # optional: pause after each press and release, at most 1s
     release_on_network_loss: true       # optional: let go of everything when nobody can control it any more
-    restart_on_network_loss: 2min       # optional, example value: restart the ESP when it was gone from the
-                                        # network for that long, at least 1min; never by default
+    restart_on_network_loss: 2min       # optional, example value: restart the ESP when it has lost the network
+                                        # or Home Assistant for that long, at least 1min; never by
+                                        # default
     allow_unencrypted_api: false        # optional: true accepts an 'api:' without encryption (dangerous)
     on_connect:                         # optional: automation when a computer starts to use the device
       - logger.log: "The computer is there"
@@ -208,7 +209,7 @@ binary_sensor:
 | `mouse.bios` | `true` | `false` saves an interface on `soft_usb`. |
 | `key_delay` | `20ms` | Pause after each press and release. Raise it if a BIOS loses keys. |
 | `release_on_network_loss` | `true` | Let go of everything when the network or the last API client is gone. |
-| `restart_on_network_loss` | never | Restart the ESP when it had a network and API connection and lost it for this long. Once per loss, and never while `enter_bios` or `enter_boot_menu` is on. |
+| `restart_on_network_loss` | never | Restart the ESP when it had a network and API connection and lost either for this long, so also while Home Assistant itself restarts. Once per loss, and never while `enter_bios` or `enter_boot_menu` is on. |
 | `allow_unencrypted_api` | `false` | See Security. |
 | `on_connect`, `on_disconnect` | | A computer has started or stopped using the device. |
 

@@ -114,8 +114,8 @@ void HidDevice::check_network_() {
     ESP_LOGW(TAG, "No network or API connection for too long; restarting");
     App.safe_reboot();
   }
-  if (this->release_on_network_loss_ && this->had_network_ && !present && this->key_loop_ == nullptr &&
-      this->engine_.active()) {
+  // Also during a key loop, which goes on with its next key: a held key must not stay down.
+  if (this->release_on_network_loss_ && this->had_network_ && !present && this->engine_.active()) {
     ESP_LOGW(TAG, "Network or API connection lost; releasing everything");
     this->release_all();
   }

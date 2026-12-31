@@ -93,7 +93,7 @@ class UsbTransport : public Transport {
         if (c < ' ' || c > '~')
           return false;
       }
-      if (!text.empty() && text == this->names_[index - 2])
+      if ((text.empty() ? this->configured_names_[index - 2] : text) == this->names_[index - 2])
         return true;
     }
     this->reconnect();
