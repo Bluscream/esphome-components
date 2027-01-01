@@ -18,6 +18,12 @@ class KeyComboButton : public button::Button, public Parented<HidDevice> {
 
   const char *combo_{""};
 };
+
+// Makes a Windows that is set up for it save a memory dump and restart.
+class CrashWindowsButton : public button::Button, public Parented<HidDevice> {
+ protected:
+  void press_action() override { this->parent_->crash_windows(); }
+};
 #endif
 
 #ifdef USE_HID_DEVICE_MEDIA

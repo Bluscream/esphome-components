@@ -160,6 +160,8 @@ button:
       - mute                            # short form, named "Media mute"
       - key: play_pause                 # long form, takes all options of a button
         name: "Play"                    # optional
+    crash_windows:                      # optional: blue screen with a memory dump, see Buttons for keys
+      name: "Crash Windows (save dump)" # disabled in Home Assistant unless disabled_by_default: false
     reset_identity:                     # optional: a button for the text fields above, back to the
                                         # configured values
       name: "Reset USB identity"
@@ -318,6 +320,12 @@ of a US keyboard, so on a German one `ctrl+z` has to be written `ctrl+y`.
 
 `media_keys:` does the same for media keys. Without a list it adds `play_pause`, `previous`, `next`, `stop`, `mute`,
 `volume_down` and `volume_up`.
+
+`crash_windows:` adds a button for a hung Windows: it holds the right Ctrl key and presses Scroll Lock twice. Windows
+then stops with a blue screen (`MANUALLY_INITIATED_CRASH`), saves a memory dump and restarts, and **all unsaved work is
+lost**. This works only after setting the DWORD `CrashOnCtrlScroll` to 1 under
+`HKLM\SYSTEM\CurrentControlSet\Services\kbdhid\Parameters` and restarting Windows. The button is disabled in Home Assistant
+until you enable it there. Right Ctrl has no key name, so the actions do not send this by accident.
 
 ### Entering the BIOS or the boot menu
 

@@ -202,11 +202,24 @@ BAD = {
         + "button:\n  - platform: hid_device\n    key_combos:\n",
         "need 'keyboard:'",
     ),
+    "crash_button_without_keyboard": (
+        S3
+        + device("usb", "mouse:")
+        + "button:\n  - platform: hid_device\n    crash_windows: {name: Crash}\n",
+        "need 'keyboard:'",
+    ),
     "two_devices_on_one_port": (
         S3 + "hid_device:\n" + 2 * "  - transport: {type: usb}\n    keyboard:\n",
         "Only one hid_device",
     ),
 }
+
+
+def test_crash_button_is_disabled_by_default() -> None:
+    code, output = validate(CONFIGS / "soft-esp32-km.yaml")
+    assert code == 0, output
+    crash = output.split("crash_windows: ")[1].split("switch:")[0]
+    assert "disabled_by_default: true" in crash and "entity_category: config" in crash, crash
 
 
 @pytest.mark.parametrize("name", BAD)

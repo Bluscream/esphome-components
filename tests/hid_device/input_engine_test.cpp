@@ -50,6 +50,17 @@ void test_more_keys_than_slots() {
   CHECK((bytes(engine.current(Function::KEYBOARD)) == Bytes(8, 0)));
 }
 
+void test_crash_windows() {
+  InputEngine engine;
+  for (const auto &command : CRASH_WINDOWS)
+    engine.push(command);
+  const Bytes held{0x10, 0, 0, 0, 0, 0, 0, 0};
+  const Bytes pressed{0x10, 0, 0x47, 0, 0, 0, 0, 0};
+  for (const Bytes &expected : {held, pressed, held, pressed, held, Bytes(8, 0)})
+    CHECK(bytes(engine.next()) == expected);
+  CHECK(engine.empty() && !engine.active());
+}
+
 void test_mouse() {
   InputEngine engine;
   engine.push({Op::MOUSE_DOWN, {1}});
@@ -133,6 +144,7 @@ void test_names() {
 int main() {
   test_tap_keeps_held_keys();
   test_more_keys_than_slots();
+  test_crash_windows();
   test_mouse();
   test_media_and_reset_during_tap();
   test_reset_of_one_function();

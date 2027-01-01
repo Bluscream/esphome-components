@@ -46,6 +46,15 @@ struct Command {
 };
 static_assert(sizeof(Command) == 4);
 
+// Right Ctrl held, Scroll Lock twice: a Windows with CrashOnCtrlScroll=1 stops with a blue screen and
+// saves a memory dump. Right Ctrl has no key name, so no action or text field sends this by accident.
+inline constexpr Command CRASH_WINDOWS[] = {
+    {Op::KEY_DOWN, {MOD_RIGHT_CTRL, 0}},
+    {Op::KEY_TAP, {0, 0x47}},
+    {Op::KEY_TAP, {0, 0x47}},
+    {Op::KEY_UP, {MOD_RIGHT_CTRL, 0}},
+};
+
 // Bits of PadState::buttons.
 enum PadButton : uint16_t {
   PAD_A = 1U << 0,

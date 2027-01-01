@@ -27,5 +27,9 @@ int main() {
   CHECK(!parse_combo(""));
   CHECK(!parse_combo("ctrl+"));
   CHECK(!parse_combo("bogus"));
+  // Right Ctrl has no name: together with Scroll Lock it can crash Windows.
+  for (const char *name : {"rctrl", "right_ctrl", "rightctrl", "ctrl_r"})
+    CHECK(!parse_combo(name));
+  CHECK((parse_combo("ctrl+scrolllock") == KeyStroke{MOD_CTRL, 0x47}));
   std::puts("keymap: all tests passed");
 }

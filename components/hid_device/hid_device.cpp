@@ -4,6 +4,7 @@
 #include <cinttypes>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
@@ -230,6 +231,15 @@ void HidDevice::key_(Op op, const std::string &combo) {
   }
   if (this->can_queue_(Function::KEYBOARD, 1))
     this->engine_.push({op, {stroke->modifiers, stroke->usage}});
+}
+
+void HidDevice::crash_windows() {
+  this->release_all();
+  if (!this->can_queue_(Function::KEYBOARD, std::size(CRASH_WINDOWS)))
+    return;
+  ESP_LOGW(TAG, "Sending the key sequence that crashes Windows");
+  for (const auto &command : CRASH_WINDOWS)
+    this->engine_.push(command);
 }
 #endif
 

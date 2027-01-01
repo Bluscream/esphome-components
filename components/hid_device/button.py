@@ -3,7 +3,14 @@
 import esphome.codegen as cg
 from esphome.components import button
 import esphome.config_validation as cv
-from esphome.const import CONF_ICON, CONF_ID, CONF_KEY, CONF_NAME, ENTITY_CATEGORY_CONFIG
+from esphome.const import (
+    CONF_DISABLED_BY_DEFAULT,
+    CONF_ICON,
+    CONF_ID,
+    CONF_KEY,
+    CONF_NAME,
+    ENTITY_CATEGORY_CONFIG,
+)
 import esphome.final_validate as fv
 from esphome.types import ConfigType
 
@@ -22,9 +29,11 @@ DEPENDENCIES = ["hid_device"]
 
 CONF_KEY_COMBOS = "key_combos"
 CONF_RESET_IDENTITY = "reset_identity"
+CONF_CRASH_WINDOWS = "crash_windows"
 
 KeyComboButton = hid_device_ns.class_("KeyComboButton", button.Button)
 MediaKeyButton = hid_device_ns.class_("MediaKeyButton", button.Button)
+CrashWindowsButton = hid_device_ns.class_("CrashWindowsButton", button.Button)
 ResetIdentityButton = hid_device_ns.class_("ResetIdentityButton", button.Button)
 
 # What an empty `key_combos:` adds.
@@ -120,25 +129,40 @@ def _media_keys(value: object) -> list[ConfigType]:
     return cv.ensure_list(_media_key)(list(_COMMON_MEDIA_KEYS) if value is None else value)
 
 
+_CRASH_SCHEMA = button.button_schema(
+    CrashWindowsButton, icon="mdi:alert-octagon", entity_category=ENTITY_CATEGORY_CONFIG
+)
+
+
+def _crash_windows(value: object) -> ConfigType:
+    """Hidden in Home Assistant until somebody enables it: a press loses all unsaved work."""
+    if isinstance(value, dict):
+        value = {CONF_DISABLED_BY_DEFAULT: True, **value}
+    return _CRASH_SCHEMA(value)
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
             cv.GenerateID(CONF_HID_DEVICE_ID): cv.use_id(HidDevice),
             cv.Optional(CONF_KEY_COMBOS): _combos,
             cv.Optional(CONF_MEDIA_KEYS): _media_keys,
+            cv.Optional(CONF_CRASH_WINDOWS): _crash_windows,
             cv.Optional(CONF_RESET_IDENTITY): button.button_schema(
                 ResetIdentityButton, icon="mdi:restore", entity_category=ENTITY_CATEGORY_CONFIG
             ),
         }
     ),
-    cv.has_at_least_one_key(CONF_KEY_COMBOS, CONF_MEDIA_KEYS, CONF_RESET_IDENTITY),
+    cv.has_at_least_one_key(
+        CONF_KEY_COMBOS, CONF_MEDIA_KEYS, CONF_CRASH_WINDOWS, CONF_RESET_IDENTITY
+    ),
 )
 
 
 def _final_validate(config: ConfigType) -> None:
     full = fv.full_config.get()
     hub = next(hub for hub in full["hid_device"] if hub[CONF_ID] == config[CONF_HID_DEVICE_ID])
-    if CONF_KEY_COMBOS in config and CONF_KEYBOARD not in hub:
+    if (CONF_KEY_COMBOS in config or CONF_CRASH_WINDOWS in config) and CONF_KEYBOARD not in hub:
         raise cv.Invalid("Buttons for keys need 'keyboard:' in the hid_device")
     if CONF_MEDIA_KEYS in config and CONF_MEDIA_KEYS not in hub:
         raise cv.Invalid("Buttons for media keys need 'media_keys:' in the hid_device")
@@ -161,6 +185,9 @@ async def to_code(config: ConfigType) -> None:
         var = await button.new_button(conf)
         cg.add(var.set_parent(hub))
         cg.add(var.set_key(conf[CONF_KEY]))
+    if conf := config.get(CONF_CRASH_WINDOWS):
+        var = await button.new_button(conf)
+        cg.add(var.set_parent(hub))
     if conf := config.get(CONF_RESET_IDENTITY):
         var = await button.new_button(conf)
         cg.add(var.set_parent(await get_usb_transport(config)))

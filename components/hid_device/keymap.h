@@ -28,6 +28,7 @@ static constexpr uint8_t MOD_SHIFT = 0x02;
 static constexpr uint8_t MOD_ALT = 0x04;
 static constexpr uint8_t MOD_GUI = 0x08;
 static constexpr uint8_t MOD_ALTGR = 0x40;
+static constexpr uint8_t MOD_RIGHT_CTRL = 0x10;  // without a name on purpose, see CRASH_WINDOWS
 
 // Key strokes that produce `text`. Returns nothing if a character is not on the layout, so a password
 // is never typed with a hole in it.

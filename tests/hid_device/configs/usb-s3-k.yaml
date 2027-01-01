@@ -17,6 +17,8 @@ hid_device:
 button:
   - platform: hid_device
     key_combos:
+    crash_windows:
+      name: "Crash Windows (save dump)"
 switch:
   - platform: hid_device
     enter_bios:

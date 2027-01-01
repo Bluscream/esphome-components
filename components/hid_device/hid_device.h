@@ -59,6 +59,8 @@ class HidDevice : public Component {
   void press_key(const std::string &combo) { this->key_(Op::KEY_TAP, combo); }
   void key_down(const std::string &combo) { this->key_(Op::KEY_DOWN, combo); }
   void key_up(const std::string &combo) { this->key_(Op::KEY_UP, combo); }
+  // Lets go of everything, then sends CRASH_WINDOWS.
+  void crash_windows();
 #endif
 #ifdef USE_HID_DEVICE_MOUSE
   void move_mouse(int x, int y, int wheel);
